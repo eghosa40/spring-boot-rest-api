@@ -1,84 +1,148 @@
-Dynamic Pricing API
+# Spring Boot REST API
 
-Overview
-The Dynamic Pricing API is a RESTful service designed to support an e-commerce platform with advanced features such as real-time price adjustments, predictive search, and inventory management. Built with Spring Boot and connected to a MySQL database, this API provides robust endpoints for managing products, categories, users, and carts while enabling dynamic pricing based on business rules.
+A RESTful backend API built with Spring Boot, demonstrating layered architecture, JWT-based authentication, and role-based access control. Built as a learning project to explore Spring Security, JPA/Hibernate, and RESTful API design.
 
-This API is part of a broader ecosystem, including a Vue.js front-end e-commerce website that integrates seamlessly with this backend.
+---
 
+## Tech Stack
 
-Features
-- Product Management: Create, update, delete, and fetch products.
-- Dynamic Pricing: Real-time price adjustments based on inventory levels or demand criteria.
-- Inventory Management: Manage stock levels and update product availability.
-- Predictive Search: Suggest products based on partial matches in names or descriptions.
-- User Authentication: Manage users with secure login credentials.
-- Cart Management: Add, update, and remove items from a shopping cart.
+- **Language:** Java 17
+- **Framework:** Spring Boot 3.3
+- **Security:** Spring Security, JWT (jjwt), BCrypt password hashing
+- **Database:** MySQL (production), H2 (testing)
+- **ORM:** Spring Data JPA / Hibernate
+- **Testing:** JUnit 5, Mockito
+- **Build:** Maven
+- **Containerisation:** Docker, Kubernetes
 
+---
 
-Roadmap
-Phase 1: Setup and Foundation
-- ✅ Initial project setup with Spring Boot.
-- ✅ Basic /hello endpoint for testing.
-  
-Phase 2: Product Management
-- ✅ Product Entity with CRUD endpoints.
-- ✅ Connection to MySQL database hosted on school servers.
-  
-Phase 3: Dynamic Pricing
-- 🔄 Implement dynamic pricing logic (in progress).
-- 🔄 Define and apply pricing rules for products.
-  
-Phase 4: Inventory and Demand
-- 🔄 Add endpoints for managing product stock.
-- 🔄 Integrate pricing rules with inventory levels.
-- ❓ (Optional) Track user behaviour for demand-based pricing.
+## Features
 
-Phase 5: Finalization
-- 🔄 Add input validation and error handling.
-- 🔄 Document the API using Swagger.
-- ❓ Deploy the API on a cloud provider (TBD).
+- Full CRUD across five entities: Products, Categories, Users, Carts, and Cart Items
+- JWT token generation and role-based access control (`ADMIN` / `USER`)
+- BCrypt password hashing on registration
+- Service/Repository pattern with DTO layer to decouple API contracts from persistence
+- `@ControllerAdvice` global exception handling with structured error responses
+- Input validation using `jakarta.validation`
+- Predictive product search and category/price filtering endpoints
+- Cart total calculation with stock validation
+- CORS configuration for frontend integration
+- Docker and Kubernetes deployment manifests
 
+---
 
-Project Architecture
-Entities
-- Product: Represents an item for sale.
-  - id, name, description, price, stock
-    
-- Cart: Represents a user's shopping cart.
-  - id, userId, totalPrice, items
-    
-- CartItem: Represents an item in a cart.
-  - id, productId, quantity, price
-    
-- User: Represents a customer or admin.
-  - id, email, password, role
-    
-- Category: Represents product categorization.
-  - id, name
-    
-- Relationships
-- Product ↔ Category: Many-to-One
-- Cart ↔ CartItem: One-to-Many
-- User ↔ Cart: One-to-One
+## API Endpoints
 
-  
-Tech Stack
-- Backend: Spring Boot (Java)
-- Database: MySQL (hosted on school servers)
-- Frontend: Vue.js (external integration)
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| POST | `/user/register` | Public | Register a new user |
+| POST | `/user/login` | Public | Login and receive JWT |
+| GET | `/user` | ADMIN only | List all users |
+| DELETE | `/user/{id}` | ADMIN only | Delete a user |
+| GET | `/products` | Authenticated | List all products |
+| GET | `/products/{id}` | Authenticated | Get product by ID |
+| POST | `/products` | Authenticated | Create a product |
+| PUT | `/products/{id}` | Authenticated | Update a product |
+| DELETE | `/products/{id}` | Authenticated | Delete a product |
+| GET | `/products/search?query=` | Authenticated | Search by name |
+| GET | `/products/filter` | Authenticated | Filter by category/price |
+| GET | `/categories` | Authenticated | List all categories |
+| POST | `/categories` | Authenticated | Create a category |
+| POST | `/cart` | Authenticated | Create a cart |
+| GET | `/cart/{id}` | Authenticated | Get cart by ID |
+| POST | `/cart/{cartId}/item` | Authenticated | Add item to cart |
+| GET | `/cart/{id}/total` | Authenticated | Calculate cart total |
+| DELETE | `/cart/{cartId}/item/{itemId}` | Authenticated | Remove item from cart |
 
+---
 
-Current Progress
-Completed:
-- Repository interfaces for entities.
-- Connected to MySQL database.
-- Learned and implemented exception handling.
-- Built the service layer for CRUD operations.
+## Project Structure
 
-Next Steps:
-- create ErrorResponse class for structured error responses.
-- Implement centralized exception handling using @ControllerAdvice.
-- Add repository methods for filtering, sorting, and predictive search.
-- Build service layer for advanced business logic.
-- Integrate authentication and authorization.
-Test commit
+```
+src/main/java/com/example/DynamicPricingAPI/
+├── Controller/          # REST controllers
+├── Service/             # Service interfaces and implementations
+├── Repository/          # Spring Data JPA repositories
+├── model/               # JPA entities and DTOs
+├── mapper/              # Entity <-> DTO mapping
+├── security/            # JWT utility, filter, and Spring Security config
+├── errorHandling/       # Global exception handler and error response model
+└── k8s/                 # Kubernetes deployment and service manifests
+```
+
+---
+
+## Running Locally
+
+### Prerequisites
+- Java 17+
+- MySQL running locally
+- Maven
+
+### Setup
+
+1. Copy the environment template:
+   ```bash
+   cp env.example .env
+   ```
+
+2. Fill in your values in `.env`:
+   ```
+   DB_URL=jdbc:mysql://localhost:3306/dynamicAPI?serverTimezone=UTC
+   DB_USERNAME=your_username
+   DB_PASSWORD=your_password
+   ADMIN_PASSWORD=your_admin_password
+   ```
+
+3. Run the application:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+The API will start on `http://localhost:8080`.
+
+### Running Tests
+```bash
+./mvnw test
+```
+
+Tests use an H2 in-memory database and do not require MySQL.
+
+---
+
+## Docker
+
+Build and run with Docker:
+
+```bash
+# Build the JAR
+./mvnw clean package -DskipTests
+
+# Build the image
+docker build -t spring-boot-rest-api .
+
+# Run the container
+docker run -p 8080:8080 \
+  -e DB_URL=jdbc:mysql://host.docker.internal:3306/dynamicAPI \
+  -e DB_USERNAME=root \
+  -e DB_PASSWORD=password \
+  spring-boot-rest-api
+```
+
+---
+
+## Known Limitations
+
+- JWT token validation is minimal; token expiry is checked but revocation is not implemented
+- No pagination on list endpoints
+- `filterProducts` fetches all records before filtering in memory; not suitable for large datasets
+
+---
+
+## Planned Improvements
+
+- Add pagination and sorting to product/category endpoints
+- Implement proper JWT validation and token revocation
+- Expand test coverage with integration tests
+- Add Swagger/OpenAPI documentation
