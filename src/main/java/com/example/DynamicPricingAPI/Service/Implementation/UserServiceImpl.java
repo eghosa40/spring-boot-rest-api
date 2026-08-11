@@ -2,6 +2,7 @@ package com.example.DynamicPricingAPI.Service.Implementation;
 
 import com.example.DynamicPricingAPI.Repository.UserRepository;
 import com.example.DynamicPricingAPI.Service.UserService;
+import com.example.DynamicPricingAPI.errorHandling.DuplicateEmailException;
 import com.example.DynamicPricingAPI.model.User;
 import com.example.DynamicPricingAPI.security.JwtUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -41,7 +42,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (userRepository.findByEmail(user.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email is already registered.");
+            throw new DuplicateEmailException("Email already registered");
         }
 
         if (user.getRole() == null) {
@@ -58,19 +59,13 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
-        // Log incoming email and stored hash (masking the hash partially)
-        System.out.println("Login attempt for email: " + email);
-        System.out.println("Stored hash: " + user.getPassword().substring(0, 10) + "...");
-
         boolean match = passwordEncoder.matches(password, user.getPassword());
-        System.out.println("Password match result: " + match);
 
         if (!match) {
             throw new IllegalArgumentException("Invalid email or password");
         }
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
-        System.out.println("JWT generated: " + token.substring(0, 20) + "...");
         return token;
     }
 
@@ -97,7 +92,7 @@ public class UserServiceImpl implements UserService {
         if (user.getEmail() != null && !user.getEmail().isEmpty()) {
             if (!existingUser.getEmail().equals(user.getEmail()) &&
                     userRepository.findByEmail(user.getEmail()).isPresent()) {
-                throw new IllegalArgumentException("Email is already registered.");
+                throw new DuplicateEmailException("Email already registered");
             }
             existingUser.setEmail(user.getEmail());
         }
@@ -118,4 +113,3 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email);
     }
 }
-

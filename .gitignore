@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Node (Newman/Postman tooling only) ###
+node_modules/
+package-lock.json
+
+### Local environment secrets ###
+.env
+.env.*
+!.env.example

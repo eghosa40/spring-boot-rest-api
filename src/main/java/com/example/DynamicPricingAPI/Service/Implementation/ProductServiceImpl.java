@@ -3,6 +3,7 @@ package com.example.DynamicPricingAPI.Service.Implementation;
 import com.example.DynamicPricingAPI.Repository.ProductRepository;
 import com.example.DynamicPricingAPI.Service.CategoryService;
 import com.example.DynamicPricingAPI.Service.ProductService;
+import com.example.DynamicPricingAPI.errorHandling.ProductNotFoundException;
 import com.example.DynamicPricingAPI.model.Category;
 import com.example.DynamicPricingAPI.model.Product;
 import com.example.DynamicPricingAPI.model.ProductDTO;
@@ -102,7 +103,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductDTO getProductById(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + id));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + id));
         return toDTO(product);
     }
 
@@ -133,5 +134,4 @@ public class ProductServiceImpl implements ProductService {
                 .collect(Collectors.toList());
     }
 }
-
 

@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "DynamicPricingAPI - E-commerce Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "jwt", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "cartId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sarah Mitchell\",\n  \"email\": \"sarah.mitchell@northgate-retail.com\",\n  \"password\": \"SecureP@ss123\",\n  \"phoneNumber\": \"+1-415-555-0142\",\n  \"address\": \"482 Bryant Street, San Francisco, CA 94107\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/user/register", "host": ["{{baseUrl}}"], "path": ["user", "register"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response has user id and email\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.expect(body.email).to.eql('sarah.mitchell@northgate-retail.com');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"sarah.mitchell@northgate-retail.com\",\n  \"password\": \"SecureP@ss123\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/user/login", "host": ["{{baseUrl}}"], "path": ["user", "login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response contains a JWT\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.token).to.be.a('string').and.to.have.length.above(20);",
+              "    pm.collectionVariables.set('jwt', body.token);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Category",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Audio Equipment\",\n  \"description\": \"Headphones, speakers, and personal audio devices\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/categories", "host": ["{{baseUrl}}"], "path": ["categories"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Category was created with an id\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.collectionVariables.set('categoryId', body.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Product",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aurora Wireless Noise-Cancelling Headphones\",\n  \"description\": \"Over-ear Bluetooth 5.3 headphones with adaptive ANC and 40-hour battery life\",\n  \"basePrice\": 179.99,\n  \"stock\": 65,\n  \"categoryId\": {{categoryId}},\n  \"imageUrl\": \"https://images.example.com/products/aurora-anc-headphones.jpg\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Product was created with an id\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.expect(body.basePrice).to.eql(179.99);",
+              "    pm.collectionVariables.set('productId', body.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/cart", "host": ["{{baseUrl}}"], "path": ["cart"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Cart was created with an id\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.be.a('number');",
+              "    pm.collectionVariables.set('cartId', body.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add Cart Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"product\": { \"id\": {{productId}} },\n  \"quantity\": 2\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/cart/{{cartId}}/item", "host": ["{{baseUrl}}"], "path": ["cart", "{{cartId}}", "item"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Cart item reflects quantity and calculated price\", function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.quantity).to.eql(2);",
+              "    pm.expect(body.calculatedPrice).to.eql(359.98);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart Total",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": { "raw": "{{baseUrl}}/cart/{{cartId}}/total", "host": ["{{baseUrl}}"], "path": ["cart", "{{cartId}}", "total"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Cart total matches expected value\", function () {",
+              "    pm.expect(pm.response.json()).to.eql(359.98);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

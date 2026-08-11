@@ -2,6 +2,7 @@ package com.example.DynamicPricingAPI.Service;
 
 import com.example.DynamicPricingAPI.Repository.ProductRepository;
 import com.example.DynamicPricingAPI.Service.Implementation.ProductServiceImpl;
+import com.example.DynamicPricingAPI.errorHandling.ProductNotFoundException;
 import com.example.DynamicPricingAPI.model.Product;
 import com.example.DynamicPricingAPI.model.ProductDTO;
 import org.junit.jupiter.api.Test;
@@ -47,11 +48,10 @@ class ProductServiceTest {
         when(productRepository.findById(productId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        Exception exception = assertThrows(RuntimeException.class, () -> productService.getProductById(productId));
+        Exception exception = assertThrows(ProductNotFoundException.class, () -> productService.getProductById(productId));
         assertEquals("Product not found with ID: 1", exception.getMessage());
         verify(productRepository, times(1)).findById(productId); // Ensure findById was called once
     }
 }
-
 
 

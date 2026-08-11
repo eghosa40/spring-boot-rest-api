@@ -106,6 +106,7 @@ public class CartServiceImpl implements CartService {
 
         // Create new cart item
         cartItem.setCart(cart);
+        cartItem.setProduct(product);
         cartItem.setCalculatedPrice(cartItem.getQuantity() * product.getBasePrice());
         return cartItemRepository.save(cartItem);
     }
