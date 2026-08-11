@@ -1,0 +1,6 @@
+{
+  "name": "spring-boot-rest-api-tooling",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Local-only npm scope for Newman/Postman tooling used to smoke-test this API. Not part of the Java build."
+}

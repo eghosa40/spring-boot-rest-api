@@ -61,8 +61,13 @@ public class SecurityConfig {
                         // Allow pre-flight OPTIONS requests for any endpoint
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // Permit user registration and login
-                        .requestMatchers(HttpMethod.POST, "user/register").permitAll()
-                        .requestMatchers(HttpMethod.POST, "user/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/user/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/user/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/").permitAll()
+                        // The catalogue is intentionally public; product mutations remain authenticated.
+                        .requestMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
+                        // Permit API documentation only; application endpoints remain protected.
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -72,7 +77,4 @@ public class SecurityConfig {
         return http.build();
     }
 }
-
-
-
 

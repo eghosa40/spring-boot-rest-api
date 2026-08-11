@@ -1,11 +1,12 @@
 package com.example.DynamicPricingAPI.model;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import javax.management.relation.Role;
 
 @Entity
-@Table(name = "user") //Use double quotes for H2 and backticks for MySQL
+@Table(name = "\"user\"")
 public class User {
 
     @Id
@@ -16,6 +17,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     @Column(nullable = false, length = 100)

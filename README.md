@@ -109,6 +109,30 @@ The API will start on `http://localhost:8080`.
 
 Tests use an H2 in-memory database and do not require MySQL.
 
+## Interactive API Demo
+
+Run the self-contained demo profile (it uses a local H2 database, not MySQL):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+Open [Swagger UI](http://localhost:8080/swagger-ui/index.html). The OpenAPI document is available at [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs).
+
+Demo USER credentials:
+
+```text
+Email: demo@eghosa.dev
+Password: Demo123!
+```
+
+1. Open Swagger UI and try the public `GET /products` catalogue endpoint.
+2. Call `POST /user/login` with the demo credentials and copy the `token` from the response.
+3. Click **Authorize** and paste the token (Swagger supplies `Bearer ` automatically).
+4. Create a cart with `POST /cart` (no request body); it is linked to the authenticated user.
+
+The demo account has only the `USER` role; `GET /user` remains ADMIN-only.
+
 ---
 
 ## Docker
