@@ -4,7 +4,7 @@ import com.example.DynamicPricingAPI.Repository.UserRepository;
 import com.example.DynamicPricingAPI.Service.UserService;
 import com.example.DynamicPricingAPI.model.User;
 import com.example.DynamicPricingAPI.security.JwtUtil;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,11 +15,12 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl(UserRepository userRepository, JwtUtil jwtUtil) {
+    public UserServiceImpl(UserRepository userRepository, JwtUtil jwtUtil, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.jwtUtil = jwtUtil;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -44,9 +45,9 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Email is already registered.");
         }
 
-        if (user.getRole() == null) {
-            user.setRole(User.Role.USER);
-        }
+        // Self-registration always creates a normal user; a role sent in the request body is ignored
+        // so nobody can register themselves as ADMIN. Admins are created by AdminSeeder.
+        user.setRole(User.Role.USER);
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
@@ -58,20 +59,11 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid email or password"));
 
-        // Log incoming email and stored hash (masking the hash partially)
-        System.out.println("Login attempt for email: " + email);
-        System.out.println("Stored hash: " + user.getPassword().substring(0, 10) + "...");
-
-        boolean match = passwordEncoder.matches(password, user.getPassword());
-        System.out.println("Password match result: " + match);
-
-        if (!match) {
+        if (password == null || !passwordEncoder.matches(password, user.getPassword())) {
             throw new IllegalArgumentException("Invalid email or password");
         }
 
-        String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
-        System.out.println("JWT generated: " + token.substring(0, 20) + "...");
-        return token;
+        return jwtUtil.generateToken(user.getEmail(), user.getRole().name());
     }
 
 
